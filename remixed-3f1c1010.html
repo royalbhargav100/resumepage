@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kotte Bhargav | Senior DevOps Engineer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --cyan: #00f5ff;
+    --neon-green: #39ff14;
+    --electric-blue: #0066ff;
+    --dark-bg: #030812;
+    --card-bg: rgba(0,20,50,0.85);
+    --text: #c8d8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; }
+
+  /* LOADER */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #030812;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    animation: fadeOutLoader 0.8s ease 2.2s forwards;
+  }
+  #loader .l-text { font-family: 'Orbitron', monospace; font-size: 1.1rem; color: var(--cyan); letter-spacing: 0.3em; animation: pulse 0.6s ease-in-out infinite alternate; }
+  #loader .l-bar { width: 300px; height: 3px; background: #0a1a2e; margin-top: 20px; border-radius: 2px; overflow: hidden; }
+  #loader .l-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--electric-blue)); animation: loadFill 2s ease forwards; }
+  @keyframes loadFill { from { width: 0; } to { width: 100%; } }
+  @keyframes fadeOutLoader { to { opacity: 0; pointer-events: none; } }
+  @keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
+
+  /* CURSOR */
+  #cursor { position: fixed; width: 12px; height: 12px; background: var(--cyan); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); box-shadow: 0 0 10px var(--cyan), 0 0 30px rgba(0,245,255,0.4); }
+  #cursor-ring { position: fixed; width: 38px; height: 38px; border: 1.5px solid rgba(0,245,255,0.5); border-radius: 50%; pointer-events: none; z-index: 9997; transform: translate(-50%,-50%); transition: transform 0.18s ease; }
+
+  #particle-canvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Rajdhani', sans-serif; background: var(--dark-bg); color: var(--text); overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 14px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(3,8,18,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,245,255,0.12);
+  }
+  nav .logo { font-family: 'Orbitron', monospace; font-size: 1rem; color: var(--cyan); letter-spacing: 0.15em; }
+  nav .nav-links { display: flex; gap: 28px; }
+  nav .nav-links a { font-family: 'Share Tech Mono', monospace; color: var(--text); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.1em; transition: color 0.2s; }
+  nav .nav-links a:hover { color: var(--cyan); }
+
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 100px 8% 60px; gap: 60px;
+  }
+  .hero-left { flex: 1; }
+  .hero-tag { font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; color: var(--neon-green); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 10px; }
+  .hero-name {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.4rem, 5vw, 4.2rem); font-weight: 900; line-height: 1.05;
+    background: linear-gradient(135deg, #ffffff 30%, var(--cyan) 60%, var(--electric-blue) 100%);
+    background-size: 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  .hero-title { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; color: var(--cyan); margin-top: 10px; font-weight: 600; letter-spacing: 0.08em; }
+
+  /* IMPACT BADGES */
+  .impact-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .impact-badge {
+    background: rgba(0,245,255,0.07);
+    border: 1px solid rgba(0,245,255,0.25);
+    border-radius: 8px; padding: 10px 18px;
+    text-align: center;
+  }
+  .impact-num { font-family: 'Orbitron', monospace; font-size: 1.4rem; font-weight: 900; color: var(--neon-green); }
+  .impact-label { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: #7a9ab5; letter-spacing: 0.1em; margin-top: 2px; }
+
+  .hero-contacts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .contact-chip {
+    font-family: 'Share Tech Mono', monospace; font-size: 0.72rem;
+    padding: 6px 14px; border: 1px solid rgba(0,245,255,0.3); border-radius: 20px;
+    color: var(--text); background: rgba(0,245,255,0.05); text-decoration: none; transition: all 0.25s;
+  }
+  .contact-chip:hover { background: rgba(0,245,255,0.15); border-color: var(--cyan); color: var(--cyan); }
+
+  /* 3D CARD */
+  .card-3d {
+    width: 270px; height: 310px;
+    background: linear-gradient(145deg, #0a1f40, #051025);
+    border: 1px solid rgba(0,245,255,0.25); border-radius: 16px;
+    padding: 28px 22px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    box-shadow: 0 0 40px rgba(0,102,255,0.25); position: relative; overflow: hidden;
+    animation: floatCard 6s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  .card-3d::before { content:''; position:absolute; inset:0; background: linear-gradient(135deg, rgba(0,245,255,0.05) 0%, transparent 50%, rgba(0,102,255,0.05) 100%); border-radius:16px; }
+  @keyframes floatCard {
+    0%,100% { transform: translateY(0px) rotateY(-6deg) rotateX(2deg); }
+    50% { transform: translateY(-14px) rotateY(6deg) rotateX(-2deg); }
+  }
+  .avatar-wrap { position:relative; width:90px; height:90px; display:flex; align-items:center; justify-content:center; }
+  .avatar-initials { width:70px; height:70px; background: linear-gradient(135deg,#0055cc,#00aaff); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:900; color:white; z-index:2; position:relative; box-shadow:0 0 20px rgba(0,170,255,0.5); }
+  .ripple { position:absolute; border-radius:50%; border:1.5px solid rgba(0,245,255,0.5); animation:rippleOut 2s ease-out infinite; }
+  .ripple:nth-child(1) { width:80px; height:80px; animation-delay:0s; }
+  .ripple:nth-child(2) { width:96px; height:96px; animation-delay:0.6s; }
+  .ripple:nth-child(3) { width:112px; height:112px; animation-delay:1.2s; }
+  @keyframes rippleOut { 0%{transform:scale(0.85);opacity:0.8;} 100%{transform:scale(1.2);opacity:0;} }
+  .card-name { font-family:'Orbitron',monospace; font-size:0.95rem; font-weight:700; color:white; text-align:center; }
+  .card-role { font-family:'Share Tech Mono',monospace; font-size:0.68rem; color:var(--cyan); text-align:center; letter-spacing:0.1em; line-height:1.5; }
+  .card-exp { font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:700; color:var(--neon-green); }
+  .card-exp-label { font-family:'Share Tech Mono',monospace; font-size:0.62rem; color:#7a9ab5; letter-spacing:0.1em; text-align:center; margin-top:-6px; }
+
+  /* MARQUEE */
+  .marquee-section { padding:14px 0; background:rgba(0,245,255,0.04); border-top:1px solid rgba(0,245,255,0.1); border-bottom:1px solid rgba(0,245,255,0.1); overflow:hidden; }
+  .marquee-track { display:flex; width:max-content; animation:marqueeScroll 25s linear infinite; gap:60px; }
+  .marquee-item { font-family:'Share Tech Mono',monospace; font-size:0.82rem; color:var(--cyan); white-space:nowrap; opacity:0.7; letter-spacing:0.1em; }
+  .marquee-item span { color:var(--neon-green); margin-right:4px; }
+  @keyframes marqueeScroll { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* REVEAL */
+  .reveal { opacity:0; transform:translateY(40px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.from-left { transform:translateX(-50px); }
+  .reveal.from-right { transform:translateX(50px); }
+  .reveal.visible { opacity:1; transform:translate(0,0); }
+
+  /* SECTION HEADERS */
+  .section-header { text-align:center; padding:70px 0 40px; }
+  .section-label { font-family:'Share Tech Mono',monospace; font-size:0.72rem; color:var(--neon-green); letter-spacing:0.4em; text-transform:uppercase; }
+  .section-title { font-family:'Orbitron',monospace; font-size:clamp(1.7rem,3.5vw,2.6rem); font-weight:700; color:white; margin-top:8px; }
+  .section-line { width:60px; height:2px; background:linear-gradient(90deg,var(--cyan),var(--electric-blue)); margin:14px auto 0; }
+
+  /* SUMMARY */
+  #summary { padding-bottom: 20px; }
+  .summary-box {
+    margin: 0 8%; padding: 30px 36px;
+    background: var(--card-bg);
+    border: 1px solid rgba(0,245,255,0.15);
+    border-left: 4px solid var(--cyan);
+    border-radius: 12px;
+    font-size: 1.05rem; line-height: 1.8; color: #a8c0d8;
+    backdrop-filter: blur(8px);
+  }
+  .summary-box strong { color: var(--cyan); }
+
+  /* EXPERIENCE */
+  #experience { padding-bottom: 60px; }
+  .exp-container { padding: 0 8%; }
+  .exp-timeline { position:relative; padding-left:36px; }
+  .exp-timeline::before { content:''; position:absolute; left:10px; top:10px; bottom:10px; width:2px; background:linear-gradient(180deg,var(--cyan),var(--electric-blue),transparent); }
+  .exp-item { position:relative; margin-bottom:44px; }
+  .exp-dot { position:absolute; left:-30px; top:8px; width:12px; height:12px; border-radius:50%; background:var(--cyan); box-shadow:0 0 12px var(--cyan); }
+  .exp-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px; }
+  .exp-company { font-family:'Orbitron',monospace; font-size:0.82rem; color:var(--cyan); letter-spacing:0.1em; }
+  .exp-role { font-family:'Rajdhani',sans-serif; font-size:1.2rem; font-weight:700; color:white; margin-top:3px; }
+  .exp-period { font-family:'Share Tech Mono',monospace; font-size:0.72rem; color:#556a80; letter-spacing:0.1em; white-space:nowrap; }
+  .exp-bullets { margin-top:14px; list-style:none; }
+  .exp-bullets li { font-size:0.93rem; color:#8aa5c8; padding:5px 0 5px 18px; position:relative; line-height:1.55; }
+  .exp-bullets li::before { content:'›'; position:absolute; left:0; color:var(--neon-green); font-size:1.1rem; }
+  /* highlight the metric */
+  .exp-bullets li .metric { color: var(--neon-green); font-weight: 700; font-family:'Share Tech Mono',monospace; font-size:0.85rem; }
+  .exp-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .exp-tag {
+    background: rgba(57,255,20,0.08); border: 1px solid rgba(57,255,20,0.25); border-radius:4px;
+    padding:3px 10px; font-family:'Share Tech Mono',monospace; font-size:0.7rem; color:var(--neon-green);
+  }
+
+  /* SKILLS */
+  #skills { padding-bottom: 60px; }
+  .skills-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:22px; padding:0 8%; }
+  .skill-category { background:var(--card-bg); border:1px solid rgba(0,245,255,0.12); border-radius:12px; padding:22px; backdrop-filter:blur(8px); transition:border-color 0.3s,box-shadow 0.3s; }
+  .skill-category:hover { border-color:rgba(0,245,255,0.4); box-shadow:0 0 30px rgba(0,245,255,0.1); }
+  .skill-cat-title { font-family:'Orbitron',monospace; font-size:0.72rem; color:var(--cyan); letter-spacing:0.2em; margin-bottom:14px; }
+  .skill-bar-row { margin-bottom:11px; }
+  .skill-bar-label { display:flex; justify-content:space-between; font-size:0.88rem; color:var(--text); margin-bottom:4px; }
+  .skill-bar-track { height:5px; background:rgba(255,255,255,0.07); border-radius:3px; overflow:hidden; }
+  .skill-bar-fill { height:100%; border-radius:3px; width:0%; transition:width 1.4s cubic-bezier(0.4,0,0.2,1); background:linear-gradient(90deg,var(--electric-blue),var(--cyan)); }
+  .skill-bar-fill.green { background:linear-gradient(90deg,#00a855,var(--neon-green)); }
+
+  /* CERTIFICATIONS */
+  #certifications { padding-bottom: 80px; }
+  .cert-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:18px; padding:0 8%; }
+  .cert-card { background:var(--card-bg); border:1px solid rgba(0,245,255,0.1); border-top:3px solid rgba(0,245,255,0.1); border-radius:12px; padding:22px; position:relative; overflow:hidden; transition:transform 0.3s,box-shadow 0.3s; }
+  .cert-card::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:3px; background:linear-gradient(90deg,transparent,var(--cyan),transparent); transition:left 0.5s ease; }
+  .cert-card:hover::before { left:100%; }
+  .cert-card:hover { transform:translateY(-4px); box-shadow:0 12px 35px rgba(0,245,255,0.1); border-top-color:var(--cyan); }
+  .cert-issuer { font-family:'Share Tech Mono',monospace; font-size:0.68rem; color:var(--neon-green); letter-spacing:0.15em; margin-bottom:6px; }
+  .cert-title { font-family:'Rajdhani',sans-serif; font-size:0.95rem; font-weight:700; color:white; line-height:1.4; }
+  .cert-valid { font-family:'Share Tech Mono',monospace; font-size:0.68rem; color:#556a80; margin-top:8px; }
+
+  /* CONTACT */
+  #contact { padding:80px 8%; text-align:center; }
+  .contact-ripple-wrap { position:relative; display:inline-block; margin-bottom:36px; }
+  .contact-center-dot { width:16px; height:16px; background:var(--cyan); border-radius:50%; box-shadow:0 0 20px var(--cyan); margin:auto; }
+  .c-ripple { position:absolute; border:1px solid rgba(0,245,255,0.4); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); animation:cRipple 2.5s ease-out infinite; }
+  .c-ripple:nth-child(2){animation-delay:0.6s;} .c-ripple:nth-child(3){animation-delay:1.2s;}
+  @keyframes cRipple { 0%{width:16px;height:16px;opacity:0.9;} 100%{width:120px;height:120px;opacity:0;} }
+  .contact-links { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:24px; }
+  .contact-btn { font-family:'Orbitron',monospace; font-size:0.78rem; padding:12px 26px; border:1.5px solid var(--cyan); border-radius:6px; color:var(--cyan); text-decoration:none; letter-spacing:0.12em; transition:all 0.3s; }
+  .contact-btn:hover { background:var(--cyan); color:var(--dark-bg); box-shadow:0 0 30px rgba(0,245,255,0.4); }
+  .contact-btn.filled { background:var(--electric-blue); border-color:var(--electric-blue); color:white; }
+  .contact-btn.filled:hover { background:#0080ff; box-shadow:0 0 30px rgba(0,102,255,0.5); }
+
+  footer { text-align:center; padding:22px; font-family:'Share Tech Mono',monospace; font-size:0.68rem; color:#2a3a50; border-top:1px solid rgba(255,255,255,0.04); position:relative; z-index:1; }
+
+  @media(max-width:768px){
+    #hero{flex-direction:column;padding:100px 6% 60px;text-align:center;}
+    .impact-row,.hero-contacts{justify-content:center;}
+    nav{padding:14px 18px;} nav .nav-links{gap:14px;} nav .nav-links a{font-size:0.72rem;}
+    .skills-grid,.cert-grid{grid-template-columns:1fr;padding:0 5%;}
+    .exp-container{padding:0 5%;}
+    .summary-box{margin:0 5%;}
+    .card-3d{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="l-text">LOADING RESUME · KOTTE BHARGAV</div>
+  <div class="l-bar"><div class="l-fill"></div></div>
+</div>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="particle-canvas"></canvas>
+
+<nav>
+  <div class="logo">KB.DEV</div>
+  <div class="nav-links">
+    <a href="#summary">Summary</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#certifications">Certs</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">// Senior DevOps / Cloud Engineer · BFSI Domain</div>
+    <div class="hero-name">KOTTE<br>BHARGAV</div>
+    <div class="hero-title">Azure · AWS · Kubernetes · Terraform · CI/CD</div>
+
+    <div class="impact-row">
+      <div class="impact-badge">
+        <div class="impact-num">7+</div>
+        <div class="impact-label">YEARS EXP</div>
+      </div>
+      <div class="impact-badge">
+        <div class="impact-num">95%</div>
+        <div class="impact-label">RELEASE SUCCESS</div>
+      </div>
+      <div class="impact-badge">
+        <div class="impact-num">60%</div>
+        <div class="impact-label">FASTER DEPLOYS</div>
+      </div>
+      <div class="impact-badge">
+        <div class="impact-num">25%</div>
+        <div class="impact-label">AWS COST SAVED</div>
+      </div>
+    </div>
+
+    <div class="hero-contacts">
+      <a class="contact-chip" href="tel:+917382201847">📞 +91 73822 01847</a>
+      <a class="contact-chip" href="mailto:kottebhargav.tech@gmail.com">✉ kottebhargav.tech@gmail.com</a>
+      <a class="contact-chip" href="https://linkedin.com/in/kottebhargavdevops" target="_blank">🔗 LinkedIn</a>
+      <a class="contact-chip">📍 Hyderabad, India</a>
+    </div>
+  </div>
+
+  <div class="card-3d">
+    <div class="avatar-wrap">
+      <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
+      <div class="avatar-initials">KB</div>
+    </div>
+    <div class="card-name">KOTTE BHARGAV</div>
+    <div class="card-role">MULTI-CLOUD DEVOPS<br>AZURE · AWS · K8S</div>
+    <div class="card-exp">7+</div>
+    <div class="card-exp-label">YEARS EXPERIENCE</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item"><span>▸</span> HSBC Banking</span>
+    <span class="marquee-item"><span>▸</span> Honda NA</span>
+    <span class="marquee-item"><span>▸</span> Best Pass</span>
+    <span class="marquee-item"><span>▸</span> LTIMindtree</span>
+    <span class="marquee-item"><span>▸</span> Hexaware Technologies</span>
+    <span class="marquee-item"><span>▸</span> Azure DevOps</span>
+    <span class="marquee-item"><span>▸</span> AWS EKS</span>
+    <span class="marquee-item"><span>▸</span> Terraform</span>
+    <span class="marquee-item"><span>▸</span> JFrog Artifactory</span>
+    <span class="marquee-item"><span>▸</span> HSBC Banking</span>
+    <span class="marquee-item"><span>▸</span> Honda NA</span>
+    <span class="marquee-item"><span>▸</span> Best Pass</span>
+    <span class="marquee-item"><span>▸</span> LTIMindtree</span>
+    <span class="marquee-item"><span>▸</span> Hexaware Technologies</span>
+    <span class="marquee-item"><span>▸</span> Azure DevOps</span>
+    <span class="marquee-item"><span>▸</span> AWS EKS</span>
+    <span class="marquee-item"><span>▸</span> Terraform</span>
+    <span class="marquee-item"><span>▸</span> JFrog Artifactory</span>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<section id="summary">
+  <div class="section-header reveal">
+    <div class="section-label">// professional summary</div>
+    <div class="section-title">At a Glance</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="summary-box reveal">
+    Multi-cloud DevOps engineer with <strong>7+ years</strong> delivering enterprise-grade CI/CD pipelines, Kubernetes platforms, and Infrastructure as Code across <strong>HSBC, Honda NA, and Best Pass</strong>. Reduced deployment time by <strong>60%</strong>, cut AWS costs by <strong>25%</strong>, and maintained a <strong>95% release success rate</strong> in regulated BFSI environments. Expert in bridging developer velocity with enterprise security and governance at scale.
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <div class="section-label">// work history</div>
+    <div class="section-title">Experience</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="exp-container">
+    <div class="exp-timeline">
+
+      <div class="exp-item reveal from-left">
+        <div class="exp-dot"></div>
+        <div class="exp-header">
+          <div>
+            <div class="exp-company">LTIMindtree — HSBC Banking (BFSI)</div>
+            <div class="exp-role">Senior DevOps Engineer · Azure DevOps</div>
+          </div>
+          <div class="exp-period">2023 – Present</div>
+        </div>
+        <ul class="exp-bullets">
+          <li>Automated Azure infra (AKS, ACR, Key Vault, VNETs) with Terraform → <span class="metric">eliminated 100% manual provisioning</span></li>
+          <li>Built multi-stage YAML CI/CD pipelines for microservices → <span class="metric">cut release cycle time by 60%</span></li>
+          <li>Integrated SonarCloud + Nexus IQ security gates into every pipeline → <span class="metric">achieved 95% release success rate</span></li>
+          <li>Deployed microservices to AKS via Helm with blue-green & rolling strategies → <span class="metric">zero-downtime releases</span></li>
+          <li>Configured RBAC, service connections, pipeline variables, and library groups for enterprise governance.</li>
+        </ul>
+        <div class="exp-tags">
+          <span class="exp-tag">Azure DevOps</span>
+          <span class="exp-tag">AKS</span>
+          <span class="exp-tag">Terraform</span>
+          <span class="exp-tag">Helm</span>
+          <span class="exp-tag">SonarCloud</span>
+          <span class="exp-tag">Nexus IQ</span>
+          <span class="exp-tag">Trivy</span>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-dot"></div>
+        <div class="exp-header">
+          <div>
+            <div class="exp-company">LTIMindtree — Honda NA</div>
+            <div class="exp-role">Sr. Cloud DevOps Engineer · AWS</div>
+          </div>
+          <div class="exp-period">2021 – 2023</div>
+        </div>
+        <ul class="exp-bullets">
+          <li>Provisioned AWS infra (EKS, EC2, S3, IAM, VPC) via Terraform & CloudFormation → <span class="metric">70% faster infra provisioning</span></li>
+          <li>Optimised AWS resource tagging and right-sizing → <span class="metric">saved 25% on monthly cloud spend</span></li>
+          <li>Led GitHub Enterprise migration with branch protection + RBAC → <span class="metric">2× deployment frequency</span></li>
+          <li>Built Jenkins CI/CD pipelines integrated with JFrog Artifactory and SonarCloud.</li>
+          <li>Implemented CloudWatch monitoring with centralised logging and alerting.</li>
+        </ul>
+        <div class="exp-tags">
+          <span class="exp-tag">AWS EKS</span>
+          <span class="exp-tag">Terraform</span>
+          <span class="exp-tag">Jenkins</span>
+          <span class="exp-tag">GitHub Enterprise</span>
+          <span class="exp-tag">JFrog</span>
+          <span class="exp-tag">CloudWatch</span>
+        </div>
+      </div>
+
+      <div class="exp-item reveal from-right">
+        <div class="exp-dot"></div>
+        <div class="exp-header">
+          <div>
+            <div class="exp-company">Hexaware Technologies — Best Pass</div>
+            <div class="exp-role">DevOps Engineer · Azure DevOps & CI/CD</div>
+          </div>
+          <div class="exp-period">Jul 2019 – May 2021</div>
+        </div>
+        <ul class="exp-bullets">
+          <li>Automated Azure App Services + AKS deployments via Terraform + Helm → <span class="metric">40% faster release cycles</span></li>
+          <li>Built TeamCity + Azure DevOps pipelines with SonarCloud quality gates → <span class="metric">35% fewer post-release bugs</span></li>
+          <li>Managed environment-segregated pipelines with approval gates for dev/staging/prod.</li>
+        </ul>
+        <div class="exp-tags">
+          <span class="exp-tag">Azure DevOps</span>
+          <span class="exp-tag">TeamCity</span>
+          <span class="exp-tag">Terraform</span>
+          <span class="exp-tag">Docker</span>
+          <span class="exp-tag">SonarCloud</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <div class="section-label">// capabilities</div>
+    <div class="section-title">Core Skills</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+
+    <div class="skill-category reveal from-left">
+      <div class="skill-cat-title">☁ CLOUD PLATFORMS</div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Microsoft Azure</span><span>95%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>AWS</span><span>88%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>AKS / EKS (Kubernetes)</span><span>92%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="92"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">⚙ CI/CD & AUTOMATION</div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Azure DevOps</span><span>96%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="96"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Jenkins</span><span>87%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="87"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>GitHub Actions</span><span>85%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal from-right">
+      <div class="skill-cat-title">🏗 INFRASTRUCTURE AS CODE</div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Terraform</span><span>94%</span></div><div class="skill-bar-track"><div class="skill-bar-fill green" data-width="94"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>ARM Templates</span><span>82%</span></div><div class="skill-bar-track"><div class="skill-bar-fill green" data-width="82"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>CloudFormation</span><span>78%</span></div><div class="skill-bar-track"><div class="skill-bar-fill green" data-width="78"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal from-left">
+      <div class="skill-cat-title">🛡 DEVSECOPS</div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>SonarCloud / SonarQube</span><span>90%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Nexus IQ / Trivy</span><span>85%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Azure Key Vault</span><span>92%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="92"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">📦 CONTAINERS & ARTIFACTS</div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Docker</span><span>93%</span></div><div class="skill-bar-track"><div class="skill-bar-fill green" data-width="93"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Helm</span><span>88%</span></div><div class="skill-bar-track"><div class="skill-bar-fill green" data-width="88"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>JFrog Artifactory</span><span>86%</span></div><div class="skill-bar-track"><div class="skill-bar-fill green" data-width="86"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal from-right">
+      <div class="skill-cat-title">📊 MONITORING & SCRIPTING</div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Prometheus / Grafana</span><span>84%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="84"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Azure Monitor / CloudWatch</span><span>88%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label"><span>Bash / PowerShell / Python</span><span>82%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" data-width="82"></div></div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-header reveal">
+    <div class="section-label">// credentials</div>
+    <div class="section-title">Certifications</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="cert-grid">
+    <div class="cert-card reveal"><div class="cert-issuer">ANTHROPIC</div><div class="cert-title">Cloud 101</div><div class="cert-valid">Apr 2026 · No Expiry</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">ANTHROPIC</div><div class="cert-title">Cloud Code in Action</div><div class="cert-valid">Apr 2026 · No Expiry</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">PLURALSIGHT</div><div class="cert-title">Managing Kubernetes Controllers and Deployments</div><div class="cert-valid">Apr 2026</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">PLURALSIGHT</div><div class="cert-title">AZ-400: Designing & Implementing Microsoft DevOps Solutions</div><div class="cert-valid">Apr 2026 · No Expiry</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">PLURALSIGHT</div><div class="cert-title">Azure Security Engineer Associate (AZ-500)</div><div class="cert-valid">Apr 2026 · No Expiry</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">PLURALSIGHT</div><div class="cert-title">Microsoft Azure AI Fundamentals (AI-900)</div><div class="cert-valid">Apr 2026 · No Expiry</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">PLURALSIGHT</div><div class="cert-title">AWS Certified Solutions Architect – Associate (SAA-C03): Security & Governance</div><div class="cert-valid">Mar 2026 · No Expiry</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">PLURALSIGHT</div><div class="cert-title">AWS Certified Solutions Architect – Associate (SAA-C03)</div><div class="cert-valid">Jul 2024 · No Expiry</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <div class="section-label">// get in touch</div>
+    <div class="section-title">Contact</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="reveal" style="margin-top:36px;">
+    <div class="contact-ripple-wrap">
+      <div class="c-ripple"></div><div class="c-ripple"></div><div class="c-ripple"></div>
+      <div class="contact-center-dot"></div>
+    </div>
+    <p style="font-size:1.05rem;color:#8aa5c8;margin-top:22px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7;">
+      Open to exciting Senior DevOps / Cloud Engineering roles, platform reliability, and cloud transformation projects globally.
+    </p>
+    <div class="contact-links">
+      <a class="contact-btn" href="mailto:kottebhargav.tech@gmail.com">Send Email</a>
+      <a class="contact-btn filled" href="https://linkedin.com/in/kottebhargavdevops" target="_blank">LinkedIn Profile</a>
+      <a class="contact-btn" href="tel:+917382201847">Call Me</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Kotte Bhargav · Senior DevOps Engineer · Hyderabad, India</footer>
+
+<script>
+// CURSOR
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animC(){cursor.style.left=mx+'px';cursor.style.top=my+'px';rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animC);})();
+
+// PARTICLES
+const canvas=document.getElementById('particle-canvas'),ctx=canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+class P{constructor(){this.reset();}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-0.5)*0.45;this.vy=(Math.random()-0.5)*0.45;this.r=Math.random()*1.4+0.4;this.a=Math.random()*0.45+0.1;}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}}
+for(let i=0;i<110;i++)particles.push(new P());
+(function draw(){ctx.clearRect(0,0,W,H);particles.forEach(p=>{p.update();ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,180,255,${p.a})`;ctx.fill();});
+for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<95){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(0,180,255,${0.11*(1-d/95)})`;ctx.lineWidth=0.5;ctx.stroke();}}
+requestAnimationFrame(draw);})();
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');e.target.querySelectorAll('.skill-bar-fill').forEach(b=>{setTimeout(()=>{b.style.width=b.dataset.width+'%';},150);});}});},{threshold:0.13});
+document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+const bObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)setTimeout(()=>{e.target.style.width=e.target.dataset.width+'%';},200);});},{threshold:0.4});
+document.querySelectorAll('.skill-bar-fill').forEach(b=>bObs.observe(b));
+</script>
+</body>
+</html>
